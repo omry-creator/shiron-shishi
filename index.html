@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="theme-color" content="#1b2440">
+<title>שירון שישי · כפר האורנים</title>
+<style>
+  :root {
+    color-scheme: light;
+    --fs: 1.25rem;
+    --bg: #fbf6ec;
+    --bg-card: #ffffff;
+    --ink: #20242e;
+    --muted: #7a8194;
+    --accent: #2f6f6b;
+    --accent-soft: #e7f0ee;
+    --line: #ece4d4;
+    --bar: #1b2440;
+    --bar-ink: #fbf6ec;
+  }
+  html[data-theme="night"] {
+    --bg: #0e1320;
+    --bg-card: #161d2e;
+    --ink: #eef1f7;
+    --muted: #9aa3ba;
+    --accent: #6fd3cb;
+    --accent-soft: #1d2b3a;
+    --line: #232c41;
+    --bar: #060a14;
+    --bar-ink: #eef1f7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Heebo","Assistant","Segoe UI","Helvetica Neue",Arial,
+      "Apple Color Emoji",sans-serif;
+    line-height: 1.7; -webkit-text-size-adjust: 100%;
+  }
+
+  /* ===== Top control bar (sticky) ===== */
+  .bar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bar); color: var(--bar-ink);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; gap: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.18);
+  }
+  .bar .brand { font-size: 1.05rem; font-weight: 800; letter-spacing: .5px; }
+  .bar .brand small { display:block; font-weight:500; opacity:.7; font-size:.7rem; }
+  .ctrls { display: flex; gap: 8px; }
+  .btn {
+    border: none; cursor: pointer; font: inherit; font-weight: 700;
+    background: rgba(255,255,255,.14); color: var(--bar-ink);
+    width: 42px; height: 42px; border-radius: 12px; font-size: 1.05rem;
+    display: grid; place-items: center;
+  }
+  .btn:active { transform: scale(.94); }
+
+  /* ===== Index ===== */
+  .wrap { max-width: 760px; margin: 0 auto; padding: 18px 14px 120px; }
+  #index { scroll-margin-top: 70px; }
+  .index-title {
+    text-align: center; font-size: 1.5rem; font-weight: 800; margin: 6px 0 2px;
+  }
+  .index-sub { text-align: center; color: var(--muted); margin: 0 0 18px; font-size:.95rem; }
+  .idx-grid { display: grid; gap: 10px; }
+  .idx-item {
+    display: flex; align-items: center; gap: 12px; text-decoration: none;
+    background: var(--bg-card); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+    font-size: 1.18rem; font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .idx-item:active { background: var(--accent-soft); }
+  .idx-num {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 9px;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center; font-weight: 800; font-size: 1rem;
+  }
+  .idx-title { flex: 1; }
+
+  /* ===== Songs ===== */
+  .song {
+    background: var(--bg-card); border: 1px solid var(--line);
+    border-radius: 18px; padding: 22px 20px 16px; margin: 22px 0;
+    scroll-margin-top: 68px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  }
+  .song-head { border-bottom: 2px solid var(--accent-soft); padding-bottom: 12px; margin-bottom: 14px; position: relative; }
+  .song-num {
+    position: absolute; inset-inline-start: 0; top: 2px;
+    color: var(--accent); font-weight: 800; font-size: 1rem; opacity:.8;
+  }
+  .song-title {
+    margin: 0; text-align: center; font-size: 1.7rem; font-weight: 800; color: var(--accent);
+  }
+  .song-credits { text-align: center; color: var(--muted); font-size: .9rem; margin-top: 4px; }
+  .verse {
+    margin: 0 0 18px; font-size: var(--fs); font-weight: 500;
+    text-align: right; white-space: normal;
+  }
+  .verse:last-of-type { margin-bottom: 8px; }
+
+  .back-to-top {
+    display: inline-block; margin-top: 6px; text-decoration: none;
+    color: var(--accent); font-weight: 700; font-size: .95rem;
+  }
+
+  /* ===== Floating button ===== */
+  .fab {
+    position: fixed; inset-inline-start: 16px; bottom: 18px; z-index: 60;
+    background: var(--accent); color: #fff; text-decoration: none;
+    padding: 13px 18px; border-radius: 999px; font-weight: 800; font-size: 1rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,.25); display: none;
+  }
+  .fab.show { display: inline-block; }
+  .fab:active { transform: scale(.95); }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand">שירון שישי<small>כפר האורנים</small></div>
+  <div class="ctrls">
+    <button class="btn" id="smaller" aria-label="הקטן טקסט">א−</button>
+    <button class="btn" id="bigger" aria-label="הגדל טקסט">א+</button>
+    <button class="btn" id="theme" aria-label="מצב לילה">☾</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="index">
+    <h1 class="index-title">שירון שישי</h1>
+    <p class="index-sub">כפר האורנים · בחרו שיר כדי לדלג אליו</p>
+    <nav class="idx-grid">
+<a class="idx-item" href="#song-1"><span class="idx-num">1</span><span class="idx-title">מתנות קטנות</span></a>
+<a class="idx-item" href="#song-2"><span class="idx-num">2</span><span class="idx-title">שלום עליכם</span></a>
+<a class="idx-item" href="#song-3"><span class="idx-num">3</span><span class="idx-title">על כל אלה</span></a>
+<a class="idx-item" href="#song-4"><span class="idx-num">4</span><span class="idx-title">אני ואתה</span></a>
+<a class="idx-item" href="#song-5"><span class="idx-num">5</span><span class="idx-title">מי אוהב את השבת</span></a>
+<a class="idx-item" href="#song-6"><span class="idx-num">6</span><span class="idx-title">לו יהי</span></a>
+<a class="idx-item" href="#song-7"><span class="idx-num">7</span><span class="idx-title">כנפי רוח</span></a>
+<a class="idx-item" href="#song-8"><span class="idx-num">8</span><span class="idx-title">עוד לא תמו כל פלאייך</span></a>
+<a class="idx-item" href="#song-9"><span class="idx-num">9</span><span class="idx-title">ניגונים</span></a>
+<a class="idx-item" href="#song-10"><span class="idx-num">10</span><span class="idx-title">האורח</span></a>
+<a class="idx-item" href="#song-11"><span class="idx-num">11</span><span class="idx-title">ידיד נפש</span></a>
+<a class="idx-item" href="#song-12"><span class="idx-num">12</span><span class="idx-title">הללויה</span></a>
+<a class="idx-item" href="#song-13"><span class="idx-num">13</span><span class="idx-title">אדון עולם</span></a>
+<a class="idx-item" href="#song-14"><span class="idx-num">14</span><span class="idx-title">ארץ צבי</span></a>
+    </nav>
+  </div>
+
+<section class="song" id="song-1">
+  <header class="song-head">
+    <div class="song-num">1</div>
+    <h2 class="song-title">מתנות קטנות</h2>
+    <div class="song-credits">מילים: נועם חורב · לחן: רמי קלינשטיין</div>
+  </header>
+  <p class="verse">זה עוד יום שישי נושם את האוויר<br>האור והצל משחקים שוב תופסת<br>השולחן ערוך תמונות ילדות על הקיר<br>שיירות לבנות חוזרות מבית כנסת<br>והריח הזה ששורט לי את הלב<br>מתגנב מתגנב ופותח דלתות<br>אל אושר קטן אל אותו שיר ישן<br>שעובר אצלנו במשך דורות</p>
+<p class="verse">מתנות קטנות<br>מישהו שלח לי מתנות קטנות<br>רסיסים של כוונה עיגולים של אמונה<br>מתנות קטנות<br>מישהו שלח לי מתנות קטנות<br>כמו הכוח לקבל את מה שאין את מה שיש</p>
+<p class="verse">מה עוד אפשר כבר לבקש</p>
+<p class="verse">זה עוד יום שישי מרפסת ועיתון<br>השמש כמו הדאגות לאט נמחקת<br>מנגינות פשוטות זוחלות מהחלון<br>ושום סערה כבר לא תסתיר פה את השקט</p>
+<p class="verse">מתנות קטנות<br>מישהו שלח לי מתנות קטנות<br>רסיסים של כוונה עיגולים של אמונה<br>מתנות קטנות<br>מישהו שלח לי מתנות קטנות<br>כמו הכוח לקבל את מה שאין את מה שיש<br>מה עוד אפשר כבר לבקש</p>
+<p class="verse">כי בנו בחרת<br>ואותנו קידשת<br>ברוך אתה ה&#x27;<br>מקדש השבת</p>
+<p class="verse">והריח הזה ששורט לי את הלב<br>מתגנב מתגנב ופותח דלתות<br>אל אושר קטן אל אותו שיר ישן<br>שעובר אצלנו במשך דורות</p>
+<p class="verse">מתנות קטנות<br>מישהו שלח לי מתנות קטנות<br>רסיסים של כוונה עיגולים של אמונה<br>מתנות קטנות<br>מישהו שלח לי מתנות קטנות<br>כמו הכוח לקבל את מה שאין את מה שיש<br>מה עוד אפשר כבר לבקש</p>
+<p class="verse">מתנות קטנות</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-2">
+  <header class="song-head">
+    <div class="song-num">2</div>
+    <h2 class="song-title">שלום עליכם</h2>
+    <div class="song-credits">מילים ולחן: עממי</div>
+  </header>
+  <p class="verse">שלום עליכם מלאכי השלום<br>מלאכי עליון<br>ממלך מלכי המלכים, הקדוש ברוך הוא.<br>בואכם לשלום, מלאכי השלום,<br>מלאכי עליון<br>ממלך מלכי המלכים, הקדוש ברוך הוא</p>
+<p class="verse">ברכוני לשלום מלאכי השלום<br>מלאכי עליון<br>ממלך מלכי המלכים, הקדוש ברוך הוא.<br>צאתכם לשלום, מלאכי השלום,<br>מלאכי עליון,<br>ממלך מלכי המלכים, הקדוש ברוך הוא.</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-3">
+  <header class="song-head">
+    <div class="song-num">3</div>
+    <h2 class="song-title">על כל אלה</h2>
+    <div class="song-credits">מילים ולחן: נעמי שמר</div>
+  </header>
+  <p class="verse">על הדבש ועל העוקץ,<br>על המר והמתוק,<br>על בתנו התינוקת<br>שמור אלי הטוב.</p>
+<p class="verse">על האש המבוערת,<br>על המים הזכים,<br>על האיש השב הביתה<br>מן המרחקים.</p>
+<p class="verse">על כל אלה, על כל אלה,<br>שמור נא לי אלי הטוב.<br>על הדבש ועל העוקץ,<br>על המר והמתוק.<br>אל נא תעקור נטוע,<br>אל תשכח את התקווה</p>
+<p class="verse">השיבני ואשובה<br>אל הארץ הטובה.</p>
+<p class="verse">שמור אלי על זה הבית,<br>על הגן, על החומה,<br>מיגון, מפחד פתע<br>וממלחמה.</p>
+<p class="verse">שמור על המעט שיש לי,<br>על האור ועל הטף<br>על הפרי שלא הבשיל עוד<br>ושנאסף.</p>
+<p class="verse">על כל אלה...</p>
+<p class="verse">מרשרש אילן ברוח,<br>מרחוק נושר כוכב,<br>משאלות ליבי בחושך<br>נרשמות עכשיו.</p>
+<p class="verse">אנא, שמור לי על כל אלה<br>ועל אהובי נפשי,<br>על השקט, על הבכי<br>ועל זה השיר.</p>
+<p class="verse">על כל אלה...</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-4">
+  <header class="song-head">
+    <div class="song-num">4</div>
+    <h2 class="song-title">אני ואתה</h2>
+    <div class="song-credits">מילים: אריק איינשטיין · לחן: מיקי גבריאלוב</div>
+  </header>
+  <p class="verse">אני ואתה נשנה את העולם,<br>אני ואתה אז יבואו כבר כולם,</p>
+<p class="verse">אמרו את זה קודם לפני,<br>לא משנה - אני ואתה נשנה את העולם.</p>
+<p class="verse">אני ואתה ננסה מהתחלה,<br>יהיה לנו רע, אין דבר זה לא נורא,<br>אמרו את זה קודם לפני,<br>זה לא משנה - אני ואתה נשנה את העולם.</p>
+<p class="verse">אני ואתה נשנה את העולם,<br>אני ואתה אז יבואו כבר כולם,<br>אמרו את זה קודם לפני,<br>לא משנה - אני ואתה נשנה את העולם.</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-5">
+  <header class="song-head">
+    <div class="song-num">5</div>
+    <h2 class="song-title">מי אוהב את השבת</h2>
+    <div class="song-credits">מילים: אהוד מנור · לחן: רפי בן משה</div>
+  </header>
+  <p class="verse">מי אוהב את השבת?<br>אמא ואבא!<br>מי אוהב את השבת?<br>סבתא וסבא!<br>מי אוהב את השבת?<br>אני, אתה ואת.<br>כל העולם כמעט!<br>אז למה לא כל יום שבת?</p>
+<p class="verse">יום ראשון שני שלישי<br>כל יום נמשך שנה<br>רביעי את חמישי נותן במתנה.<br>הימים עוברים לאט<br>ראשון עד חמישי<br>ומחר מחר שבת<br>כי בא כבר יום שישי</p>
+<p class="verse">מי אוהב את השבת...</p>
+<p class="verse">בשבת הציפורים שרות מרוב שמחה<br>בשבת אין שיעורים<br>זה יום של מנוחה.<br>בשבת כל עץ מודה<br>לשמש על אורה<br>ורוקדת בשדה<br>גם עדנה הפרה.</p>
+<p class="verse">מי אוהב את השבת...</p>
+<p class="verse">בשבת אבי ישן עם העיתון שלו<br>ואמי אומרת כן הרבה יותר מלא,<br>יום שבת הוא יום נחמד<br>יותר מכל אחר -<br>אז למה דוקא יום שבת<br>עובר כל כך מהר</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-6">
+  <header class="song-head">
+    <div class="song-num">6</div>
+    <h2 class="song-title">לו יהי</h2>
+    <div class="song-credits">מילים ולחן: נעמי שמר</div>
+  </header>
+  <p class="verse">עוד יש מפרש לבן באופק<br>מול ענן שחור כבד<br>כל שנבקש לו יהי.<br>ואם בחלונות הערב<br>אור נרות החג רועד<br>כל שנבקש לו יהי.</p>
+<p class="verse">לו יהי, לו יהי<br>אנא - לו יהי<br>כל שנבקש לו יהי.</p>
+<p class="verse">אם המבשר עומד בדלת<br>תן מילה טובה בפיו<br>כל שנבקש לו יהי<br>אם נפשך למות שואלת<br>מפריחה ומאסיף<br>כל שנבקש לו יהי</p>
+<p class="verse">לו יהי, לו יהי...</p>
+<p class="verse">מה קול ענות אני שומע<br>קול שופר וקול תופים<br>כל שנבקש לו יהי<br>לו תישמע בתוך כל אלה<br>גם תפילה אחת מפי<br>כל שנבקש לו יהי</p>
+<p class="verse">לו יהי לו יהי.....</p>
+<p class="verse">בתוך שכונה קטנה מוצלת<br>בית קט עם גג אדום<br>כל שנבקש לו יהי.<br>זה סוף הקיץ סוף הדרך<br>תן להם לשוב הלום<br>כל שנבקש לו יהי.</p>
+<p class="verse">לו יהי, לו יהי...</p>
+<p class="verse">ואם פתאום יזרח מאופל<br>על ראשנו אור כוכב<br>כל שנבקש לו יהי.<br>אז תן שלווה ותן גם כוח<br>לכל אלה שנאהב<br>כל שנבקש לו יהי.</p>
+<p class="verse">לו יהי, לו יהי...</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-7">
+  <header class="song-head">
+    <div class="song-num">7</div>
+    <h2 class="song-title">כנפי רוח</h2>
+    <div class="song-credits">מילים: אברהם יצחק הכהן קוק · לחן: אביגיל עמר (עוזיאל)</div>
+  </header>
+  <p class="verse">בן אדם,<br>עלה למעלה, עלה.<br>עלה למעלה, עלה, בן אדם.<br>עלה, למעלה עלה.<br>כִּי כֹּחַ עַז לָךְ,<br>יֵשׁ לָךְ כְּנָפֵי רוּחַ,<br>כְּנָפֵי נְשָׁרִים אַבִּירִים.<br>אַל תְּכַחֵשׁ בָּם,<br>פֶּן יְכַחֲשׁוּ לְךָ.<br>דּרושׁ אוֹתָם – דרוש, בן אדם,<br>וְיִמָּצְאוּ לְךָ מִיָּד.</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-8">
+  <header class="song-head">
+    <div class="song-num">8</div>
+    <h2 class="song-title">עוד לא תמו כל פלאייך</h2>
+    <div class="song-credits">מילים: יורם טהרלב · לחן: רמי קלינשטיין</div>
+  </header>
+  <p class="verse">ארצנו הקטנטונת, ארצנו היפה<br>מולדת בלי כותונת, מולדת יחפה<br>קבליני אל שירייך, כלה יפהפייה<br>פתחי לי שערייך אבוא בם אודה יה.</p>
+<p class="verse">בצל עצי החורש, הרחק מאור חמה<br>יחדיו נכה פה שורש אל לב האדמה<br>אל מעיינות הזוהר, אל בארות התום<br>מולדת ללא תואר וצועני יתום.</p>
+<p class="verse">עוד לא תמו כל פלאייך<br>עוד הזמר לו שט<br>עוד לבי מכה עם ליל<br>ולוחש לו בלאט:<br>את לי את האחת<br>את לי את, אם ובת</p>
+<p class="verse">את לי את המעט<br>המעט שנותר.</p>
+<p class="verse">נביאה בבגדינו את ריח הכפרים<br>בפעמון ליבנו יכו העדרים,<br>ישנה דממה רוגעת<br>וקרן אור יפה,<br>ולאורה נפסעה ברגל יחפה.</p>
+<p class="verse">עוד לא תמו כל פלאייך...</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-9">
+  <header class="song-head">
+    <div class="song-num">9</div>
+    <h2 class="song-title">ניגונים</h2>
+    <div class="song-credits">מילים: פניה ברגשטיין · לחן: דוד זהבי</div>
+  </header>
+  <p class="verse">שתלתם ניגונים בי אימי ואבי<br>ניגונים מזמורים שכוחים<br>גרעינים גרעינים נשאם לבבי<br>עתה הם עולים וצומחים<br>עתה הם שולחים פאורות בדמי<br>שורשיהם בעורקי שלובים<br>ניגוניך אבי ושירייך אימי<br>בדופקי נעורים ושבים</p>
+<p class="verse">הנה אאזין שיר ערשי הרחוק<br>הביע פי אם אלי בת<br>הנה לי תזהרנה בדמע ושחוק<br>איכה וזמירות של שבת<br>כל הגה יתם וכל צליל יאלם<br>בי קולכם הרחוק כי יהום<br>עיני אעצום והריני איתכם<br>מעל לחשכת התהום</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-10">
+  <header class="song-head">
+    <div class="song-num">10</div>
+    <h2 class="song-title">האורח</h2>
+    <div class="song-credits">מילים ולחן: נעמי שמר</div>
+  </header>
+  <p class="verse">אם בשער יש אורח<br>שנחת מעבר ים<br>מה נציע לאורח<br>בבואו משם?</p>
+<p class="verse">טנא ירוק, פרח לבן<br>יין אדום, פת במלח<br>זה מה שיש<br>שב איתנו כאן.</p>
+<p class="verse">שב איתנו, זה הבית</p>
+<p class="verse">תריס פתוח למדבר<br>שב איתנו כבן בית<br>לא כהלך זר.</p>
+<p class="verse">טנא ירוק...</p>
+<p class="verse">והלב הזה הפתי<br>שאף פעם לא יחכים<br>שוב נדלק ושוב הריע<br>אל המרחקים.</p>
+<p class="verse">טנא ירוק...</p>
+<p class="verse">האורחים הולכים הביתה<br>תריס פתוח שוב נסגר<br>השולחן נעור וריק<br>וזה מה שנשאר.</p>
+<p class="verse">טנא ירוק...</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-11">
+  <header class="song-head">
+    <div class="song-num">11</div>
+    <h2 class="song-title">ידיד נפש</h2>
+    <div class="song-credits">מילים: רבי אלעזר אזיכרי</div>
+  </header>
+  <p class="verse">יְדִיד נֶפֶשׁ אָב הָרַחֲמָן. מְשׁוךְ עַבְדְךָ אֶל רְצונֶךָ.<br>יָרוּץ עַבְדְּךָ כְּמו אַיָּל. יִשְׁתַּחֲוֶה אֶל מוּל הֲדָרֶךָ.<br>יֶעֱרַב לו יְדִידותֶיךָ מִנּופֶת צוּף וְכָל טָעַם:</p>
+<p class="verse">הָדוּר נָאֶה זִיו הָעולָם. נַפְשִׁי חולַת אַהֲבָתֶךָ.<br>אָנָא אֵל נָא רְפָא נָא לָהּ. בְּהַרְאות לָהּ נועַם זִיוֶךָ.<br>אָז תִּתְחַזֵק וְתִתְרַפֵּא. וְהָיְתָה לָהּ שמחת עולָם:</p>
+<p class="verse">וָתִיק יֶהֱמוּ נָא רַחֲמֶיךָ. וְחוּסָה נָא עַל בֵּן אוהֲבָךְ.<br>כִּי זֶה כַּמָּה נִכְסוף נִכְסַפְתִּי לִרְאות בְּתִפְאֶרֶת עֻזֶךָ.<br>אָנָּא אֵלִי מַחְמַד לִבִּי. חוּשָׁה נָּא וְאַל תִּתְעַלָּם:</p>
+<p class="verse">הִגָּלֶה נָא וּפְרוס חֲבִיבִי עָלַי אֶת סֻכַּת שְׁלומֶךָ.<br>תָּאִיר אֶרֶץ מִכְּבודֶךָ. נָגִילָה וְנִשמְחָה בָּךְ.<br>מַהֵר אָהוּב כִּי בָא מועֵד וְחָנֵּנִי כִּימֵי עולָם:</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-12">
+  <header class="song-head">
+    <div class="song-num">12</div>
+    <h2 class="song-title">הללויה</h2>
+    <div class="song-credits">מילים: יענקל&#x27;ה גלפז · לחן: מני גל</div>
+  </header>
+  <p class="verse">אדם חוזר וקציר יומו<br>צנוע הוא ודל,<br>ועל גבו צרות החול<br>עומסות לו כמגדל.<br>ולפניו רואה פתאום<br>את שתי עיניה של ביתו<br>והוא אז שר, והן איתו<br>שרות הללויה.</p>
+<p class="verse">הללויה, וזה השיר<br>עולה מכל פינות העיר<br>כשהאדם ושתי עיני ביתו<br>שרים הללויה.</p>
+<p class="verse">בונה אדם את בנייניו<br>מהבל וקלפים,<br>יום יום טורח ועמל<br>יום יום הם נטרפים.<br>אבל אל מול חורבן קלפיו<br>עולה השמש מעליו<br>והוא אוסף אותם אליו<br>ושר הללויה.</p>
+<p class="verse">הללויה וזה השיר<br>עולה מכל פינות העיר<br>כשהאדם אוסף את כל קלפיו<br>ושר הללויה.</p>
+<p class="verse">פרושים ימי בפני האל<br>יודע הוא דרכי<br>וכל שירי כמו תפילות<br>שולחו למרחקים.<br>וכשיגיע סוף התוואי<br>אנעל בשקט את חיי<br>ושיר חדש צעיר וחי<br>יושר הללויה.</p>
+<p class="verse">הללויה וזה השיר<br>עוד יעלה בכל העיר<br>והוא חדש והוא צעיר וחי<br>ושר הללויה.</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-13">
+  <header class="song-head">
+    <div class="song-num">13</div>
+    <h2 class="song-title">אדון עולם</h2>
+    <div class="song-credits">מילים: מן המקורות · לחן: עוזי חיטמן</div>
+  </header>
+  <p class="verse">אדון עולם אשר מלך<br>בטרם כל יציר נברא<br>לעת נעשה בחפצו כל<br>אזי מלך שמו נקרא.</p>
+<p class="verse">ואחרי ככלות הכל<br>לבדו ימלוך נורא<br>והוא היה, והוא הווה<br>והוא יהיה בתפארה</p>
+<p class="verse">והוא אחד ואין שני<br>להמשילו להחבירה.<br>בלי ראשית בלי תכלית<br>ולו העוז והמשרה.</p>
+<p class="verse">והוא אלי וחי גואלי<br>וצור חבלי בעת צרה.<br>והוא נסי ומנוסי<br>מנת כוסי ביום אקרא</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+
+<section class="song" id="song-14">
+  <header class="song-head">
+    <div class="song-num">14</div>
+    <h2 class="song-title">ארץ צבי</h2>
+    <div class="song-credits">מילים: תלמה אליגון רוז · לחן: דובי זלצר</div>
+  </header>
+  <p class="verse">בַּחֲצִי הַלַּיְלָה הֵם קָמוּ<br>וְהִכּוּ בִּקְצֵה הָעוֹלָם<br>כִּבְנֵי רֶשֶׁף חָשׁוּ הִרְחִיקוּ עוּף<br>לְהָשִׁיב אֶת כְּבוֹד הָאָדָם</p>
+<p class="verse">אֶל אֶרֶץ צְבִי<br>אֶל דְּבַשׁ שְׂדוֹתֶיהָ<br>אֶל הַכַּרְמֶל וְהַמִּדְבָּר<br>אֶל עַם אֲשֶׁר לֹא יֶחֱשֶׁה<br>שֶׁאֶת בָּנָיו לֹא יַפְקִיר לְזָר,<br>אֶל אֶרֶץ צְבִי שֶׁבְּהָרֶיהָ<br>פּוֹעֶמֶת עִיר מִדּוֹר לְדוֹר<br>אֶל אֶרֶץ אֵם לְטַבּוּרָהּ<br>קְשׁוּרִים בָּנֶיהָ בְּטוֹב וּבְרַע.</p>
+<p class="verse">בַּחֲצִי הַלַּיְלָה עוֹבֶרֶת<br>בִּשְׂדוֹתֵינוּ רוּחַ שָׁרָב</p>
+<p class="verse">עֲרָבָה אִלֶּמֶת תַּרְכִּין אָז רֹאשׁ<br>עַל אֲשֶׁר עִם שַׁחַר לֹא שָׁב</p>
+<p class="verse">אֶל אֶרֶץ צְבִי<br>אֶל דְּבַשׁ שְׂדוֹתֶיהָ<br>אֶל הַכַּרְמֶל וְהַמִּדְבָּר<br>אֶל עַם אֲשֶׁר לֹא יֶחֱשֶׁה<br>שֶׁאֶת בָּנָיו לֹא יַפְקִיר לְזָר,<br>אֶל אֶרֶץ צְבִי שֶׁדִּמְעוֹתֶיהָ<br>נוֹשְׁרוֹת עַל שְׂדֵה חַמָּנִיּוֹת<br>שֶׁעִצְּבוֹנָהּ וּשְׂשׂוֹנָהּ<br>הֵם שְׁתִי וָעֵרֶב בְּבֶגֶד יוֹמָהּ.</p>
+<p class="verse">[בית נוסף לזכרו של רס&quot;ן רועי קליין ז&quot;ל]</p>
+<p class="verse">כְּשֶׁהִפְצִיעַ שַׁחַר בָּאֹפֶל<br>הוּא חִלֵּץ פָּצוּעַ מֵאֵשׁ<br>כְּשֶׁהֻשְׁלַךְ רִמּוֹן בְּגוּפוֹ סוֹכֵךְ<br>לְהַצִּיל חַיִּים הוּא בִּקֵּשׁ</p>
+<p class="verse">אָז אֶרֶץ צְבִי –<br>אֶת דִּמְעוֹתֶיהָ<br>אֶל מוּל קִדּוּשׁ הַשֵּׁם כָּבְשָׁה<br>וּכְשֶׁקָּרָא שְׁמַע יִשְׂרָאֵל<br>הָרוּחַ חֶרֶשׁ אֶת שְׁמוֹ נָשָׂא</p>
+<p class="verse">רוֹעִי ה&#x27; יִשְׁמֹר עָלֶיךָ<br>עַל תֹּם דְּרָכֶיךָ עַל עֻזְּךָ<br>עַל אֶרֶץ צְבִי - שֶׁנִּשְׁמָתְךָ<br>שְׁזוּרָה לָנֶצַח בְּבֶגֶד יוֹמָהּ</p>
+  <a class="back-to-top" href="#index">↑ לתוכן העניינים</a>
+</section>
+</div>
+
+<a class="fab" id="fab" href="#index">☰ תוכן</a>
+
+<script>
+  var root = document.documentElement;
+  var fs = 1.25, MIN = 0.95, MAX = 2.2;
+  function applyFs() { root.style.setProperty('--fs', fs.toFixed(2) + 'rem'); save(); }
+  function save() {
+    try { localStorage.setItem('shir_fs', fs); localStorage.setItem('shir_theme', root.getAttribute('data-theme')||'day'); } catch(e){}
+  }
+  document.getElementById('bigger').onclick = function(){ fs = Math.min(MAX, fs+0.12); applyFs(); };
+  document.getElementById('smaller').onclick = function(){ fs = Math.max(MIN, fs-0.12); applyFs(); };
+
+  var themeBtn = document.getElementById('theme');
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    themeBtn.textContent = t === 'night' ? '☀' : '☾';
+    document.querySelector('meta[name=theme-color]').setAttribute('content', t==='night' ? '#060a14' : '#1b2440');
+    save();
+  }
+  themeBtn.onclick = function(){ setTheme(root.getAttribute('data-theme')==='night' ? 'day' : 'night'); };
+
+  // restore prefs
+  try {
+    var sf = parseFloat(localStorage.getItem('shir_fs')); if(sf){ fs = sf; applyFs(); }
+    var st = localStorage.getItem('shir_theme'); if(st){ setTheme(st); }
+  } catch(e){}
+
+  // floating button appears after scrolling past the index
+  var fab = document.getElementById('fab');
+  var idx = document.getElementById('index');
+  window.addEventListener('scroll', function(){
+    var past = (idx.getBoundingClientRect().bottom < 0);
+    fab.classList.toggle('show', past);
+  }, {passive:true});
+</script>
+</body>
+</html>
